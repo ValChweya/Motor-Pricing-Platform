@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  api:
+    build: .
+    container_name: motor_pricing_api
+    # This command maps to the exact one we used locally, but binds to all network interfaces (0.0.0.0)
+    command: uvicorn scripts.api:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+
+  dashboard:
+    build: .
+    container_name: motor_pricing_dashboard
+    command: streamlit run scripts/dashboard.py --server.address=0.0.0.0 --server.port=8501
+      - "8501:8501"
+    environment:
+      # This allows Streamlit to find the API inside the isolated Docker network
+      - API_URL=http://api:8000/predict
+    depends_on:
+      - api
+    volumes:
+      - .:/app
